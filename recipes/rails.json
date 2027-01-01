@@ -1,0 +1,84 @@
+{
+  "repository": "https://github.com/rails/rails",
+  "revision": "3235827585d87661942c91bc81f64f56d710f0b2",
+  "tools": [
+    {
+      "name": "squish",
+      "file": "activesupport/lib/active_support/core_ext/string/filters.rb",
+      "exported": "String#squish",
+      "params": [
+        "text"
+      ],
+      "cases": [
+        [
+          [
+            "  Hello   World "
+          ],
+          "Hello World"
+        ],
+        [
+          [
+            "a\n \tb"
+          ],
+          "a b"
+        ],
+        [
+          [
+            ""
+          ],
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "truncate",
+      "file": "activesupport/lib/active_support/core_ext/string/filters.rb",
+      "exported": "String#truncate",
+      "params": [
+        "text",
+        "length"
+      ],
+      "cases": [
+        [
+          [
+            "Hello world",
+            7
+          ],
+          "Hell..."
+        ],
+        [
+          [
+            "Hi",
+            4
+          ],
+          "Hi"
+        ]
+      ]
+    },
+    {
+      "name": "truncate_words",
+      "file": "activesupport/lib/active_support/core_ext/string/filters.rb",
+      "exported": "String#truncate_words",
+      "params": [
+        "text",
+        "count"
+      ],
+      "cases": [
+        [
+          [
+            "one two three",
+            2
+          ],
+          "one two..."
+        ],
+        [
+          [
+            "one",
+            2
+          ],
+          "one"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "rsprout-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn tested functions from GitHub or a local project into a portable MCP stdio server.",
   "type": "module",
   "license": "MIT",
@@ -12,7 +12,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "demo": "node bin/rsprout.mjs build examples/javascript-algorithms --out ./generated/demo --trust"
+    "demo": "node bin/rsprout.mjs build examples/javascript-algorithms --out ./generated/demo --trust",
+    "test:limits": "node benchmark/limits.mjs"
   },
   "files": [
     "bin",
@@ -23,6 +24,8 @@
     "THIRD_PARTY.md",
     "README.md",
     "docs",
-    "test"
+    "test",
+    "recipes",
+    "benchmark"
   ]
 }

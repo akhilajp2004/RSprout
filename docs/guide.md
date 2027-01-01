@@ -81,7 +81,9 @@ node bin/rsprout.mjs verify ./v2 --trust
 
 The previous bundle is read as data during an upgrade. Its code is never run by `--baseline`. Historical cases are carried forward and deduplicated by argument and expected result. When you accept a new tool, use `--allow-new`. Select only the wanted names with `--only name1,name2`. A deliberately breaking change requires a separate reviewed baseline. For local directories, check for yourself that both versions came from the same project.
 
-## What is eligible in 0.1
+## Standalone discovery
+
+For TypeScript, the scanner strips erasable types before looking for JavaScript assertions. See [full projects](projects.md) for imported code, Ruby and recipe examples.
 
 | Source | Accepted examples | Limits |
 | --- | --- | --- |
@@ -104,4 +106,4 @@ The input schema reflects observed values, so it can be too narrow or too broad 
 
 ## Development
 
-Run `npm test` with Node, Python and Git installed. No network connection is required. See [validation](validation.md) for observed results and [third-party notices](../THIRD_PARTY.md) for exact upstream revisions. The RSprout code is MIT licensed.
+Run `npm test` with Node 24+, Python, Ruby and Git installed. No network connection is required. See [validation](validation.md) for observed results and [third-party notices](../THIRD_PARTY.md) for exact upstream revisions. The RSprout code is MIT licensed.

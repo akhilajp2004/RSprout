@@ -116,6 +116,7 @@ function assertion(node, env) {
     if (args.length !== 2 && !(args.length === 3 && typeof literal(args[2], env) === 'string')) return;
     [invocation, expected] = args;
   }
+  if (invocation?.type === 'AwaitExpression') invocation = invocation.argument;
   if (!direct(invocation)) return;
   const target = resolve(invocation.callee, env);
   if (!target?.from) return;

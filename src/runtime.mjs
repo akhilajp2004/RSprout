@@ -1,3 +1,4 @@
+import { fingerprint } from './tree.mjs';
 import { runWorker } from './worker-input.mjs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -23,10 +24,10 @@ export function defineTool(t) {
     [name,infer(t.examples.map(ex => ex.args[i]))]));
   const human = t.name.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_',' ').toLowerCase();
   return {
-    name:t.name, description:'Compute ' + human + ' with ' + (t.language === 'js' ? 'JavaScript' : 'Python') +
-      '. Verified against ' + t.examples.length + ' extracted example(s). Returns value and source evidence.',
+    name:t.name, description:'Compute ' + human + ' with ' + ({js:'JavaScript',ts:'TypeScript',python:'Python',ruby:'Ruby'}[t.language]) +
+      '. Verified against ' + t.examples.length + (t.examples[0].file==='[recipe]' ? ' recipe case(s).' : ' extracted example(s).') + ' Returns value and source evidence.',
     inputSchema:{type:'object', properties, required:t.params, additionalProperties:false},
-    annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false},
+    ...(t.native ? {} : {annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false}}),
   };
 }
 function matches(schema,value) {
@@ -58,48 +59,65 @@ export function positional(t,args,definition=defineTool(t)) {
     return args[key];
   });
 }
-export function execute(t,batch) {
+function validateOutput(value,depth=0) {
+  if(depth>32 || (typeof value==='number' && (!Number.isFinite(value) ||
+     (Number.isInteger(value) && !Number.isSafeInteger(value)))))throw Error('Invalid result depth or number');
+  if(value && typeof value==='object')for(const v of Object.values(value)) validateOutput(v,depth+1);
+}
+export function execute(t,batch,root) {
   const python = t.language === 'python';
-  if (!python && t.language !== 'js') throw Error('Unsupported tool language');
-  const command = python ? 'python3' : process.execPath;
+  if (!python && !['js','ts','ruby'].includes(t.language)) throw Error('Unsupported tool language');
+  if(t.native && !root)throw Error('Missing project checkout');
+  const command = python ? 'python3' : t.language==='ruby' ? 'ruby' : process.execPath;
   const args = python ? ['-I','-S',path('python_runner.py')] :
     ['--permission','--max-old-space-size=64',path('js_worker.mjs')];
-  const res = runWorker(command,args,{
-    input:JSON.stringify({code:t.code,name:t.name,batch}), timeout:3500, killSignal:'SIGKILL',
+  const projectArgs=python?['-I','-B','-S',path('project-python.py')]:t.language==='ruby'?
+    ['--disable-gems',path('project-ruby.rb')]:['--max-old-space-size=256',path('project-node.mjs')];
+  const res = runWorker(command,t.native?projectArgs:args,{
+    cwd:t.native?root:undefined,
+    input:JSON.stringify({code:t.code,name:t.name,file:t.file,base:t.base,exported:t.exported,batch}), timeout:t.native?8000:3500, killSignal:'SIGKILL',
     maxBuffer:4*1024*1024, encoding:'utf8', env:{PATH:process.env.PATH, LANG:'en_US.UTF-8'},
   });
   if (res.error?.code === 'ENOENT' && python) throw Error('Python 3.9+ is required');
+  if (res.error?.code==='ENOENT' && t.language==='ruby')throw Error('Ruby is required');
+  if(t.native && res.status!==0)throw Error('Project import or call failed for '+t.name+'. Check runtime, dependencies, export and inputs.');
   if (res.status !== 0) throw Error('Tool failed or exceeded its execution limits. Check input values.');
   let output;
   try { output=JSON.parse(res.stdout); } catch { throw Error('Invalid worker response'); }
   if (!Array.isArray(output) || output.length !== batch.length) throw Error('Incomplete worker response');
+  for(const value of output){
+    validateOutput(value);
+    if(Buffer.byteLength(JSON.stringify(value))>65536) throw Error('Result exceeds 64 KiB');
+  }
   return output;
 }
 export const named = (t,args) => Object.fromEntries(t.params.map((key,i)=>[key,args[i]]));
-export function preflight(t) {
+export function preflight(t,root) {
   const def = defineTool(t);
   const examples = t.examples.concat(t.baseline ?? []);
   if (!t.examples.length) throw Error('Missing test evidence');
   const batch = examples.map(ex => positional(t,named(t,ex.args),def));
-  const results = execute(t,batch);
+  const results = execute(t,batch,root);
   examples.forEach((ex,i) => {
     if (!isDeepStrictEqual(results[i],ex.expected)) throw Error('Result mismatch in ' + ex.file + ' at line ' + ex.line);
   });
 }
 export function serveOptions(manifest,digest) {
+  const root=manifest.project?path('project'):undefined;
+  if(root && fingerprint(root).digest!==manifest.project.digest) throw Error('Project files changed. Rebuild from the reviewed revision.');
   const index = new Map();
   for (const t of manifest.tools) {
-    preflight(t);
+    preflight(t,root);
     index.set(t.name,{t,def:defineTool(t)});
   }
   return {
-    tools:[...index.values()].map(item => item.def), version:'0.1.0',
+    tools:[...index.values()].map(item => item.def), version:'0.2.0',
     name:'rsprout-' + digest.slice(0,10),
     call(name,args) {
       const {t,def} = index.get(name);
-      const [value] = execute(t,[positional(t,args,def)]);
+      const [value] = execute(t,[positional(t,args,def)],root);
       return {value,evidence:{origin:manifest.origin, revision:manifest.revision,
-        file:t.file, line:t.line, examples:t.examples.length, manifestSha256:digest}};
+        file:t.file, line:t.line, examples:t.examples.length, verification:t.examples[0].file==='[recipe]'?'recipe':'upstream', manifestSha256:digest}};
     },
   };
 }

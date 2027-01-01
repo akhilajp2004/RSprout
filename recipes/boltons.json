@@ -1,0 +1,72 @@
+{
+  "repository": "https://github.com/mahmoud/boltons",
+  "revision": "d31d821d56c8f7756af9c30a864077f2e5855321",
+  "tools": [
+    {
+      "name": "slugify",
+      "file": "boltons/strutils.py",
+      "exported": "slugify",
+      "params": [
+        "text"
+      ],
+      "cases": [
+        [
+          [
+            "Hello World!"
+          ],
+          "hello_world"
+        ],
+        [
+          [
+            "One two three"
+          ],
+          "one_two_three"
+        ]
+      ]
+    },
+    {
+      "name": "camel2under",
+      "file": "boltons/strutils.py",
+      "exported": "camel2under",
+      "params": [
+        "name"
+      ],
+      "cases": [
+        [
+          [
+            "MyFirstTool"
+          ],
+          "my_first_tool"
+        ],
+        [
+          [
+            "CamelCase"
+          ],
+          "camel_case"
+        ]
+      ]
+    },
+    {
+      "name": "under2camel",
+      "file": "boltons/strutils.py",
+      "exported": "under2camel",
+      "params": [
+        "name"
+      ],
+      "cases": [
+        [
+          [
+            "complex_tokenizer"
+          ],
+          "ComplexTokenizer"
+        ],
+        [
+          [
+            "my_first_tool"
+          ],
+          "MyFirstTool"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import { runWorker } from './worker-input.mjs';
 import { fileURLToPath } from 'node:url';
+import { stripTypeScriptTypes } from 'node:module';
 import { posix } from 'node:path';
 import { parse } from '../vendor/acorn.mjs';
 import { extractAssertions } from './assertions.mjs';
 
-const testName = /(?:^|\/)(?:__tests?__|tests?|specs?)\/|(?:^|[./])(?:spec|test)\.[cm]?js$/;
+const testName = /(?:^|\/)(?:__tests?__|tests?|specs?)\/|(?:^|[./])(?:spec|test)\.[cm]?[jt]s$/;
 const functionTypes = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
 const forbidden = new Set(['prototype', '__proto__', 'constructor', 'eval', 'Function', 'globalThis',
   'import', 'process', 'require', 'module', 'arguments', 'this', 'WebAssembly', 'random']);
@@ -126,18 +127,34 @@ function standalone(source, mod, file, exported) {
   return {name, exported, file, line:fn.loc.start.line, params, code, language:'js'};
 }
 
-function jsCandidates(files, skipped) {
+const typed = path => /\.[cm]?ts$/.test(path);
+const javascript = path => /\.[cm]?[jt]s$/.test(path);
+const sourceText = (path, text) => typed(path) ? stripTypeScriptTypes(text,{mode:'strip'}) : text;
+function link(files,file,from) {
+  const base = posix.join(posix.dirname(file),from);
+  const choices = ['', '.js','.mjs','.cjs','.ts','.mts','.cts','/index.js','/index.mjs','/index.cjs','/index.ts','/index.mts','/index.cts'].map(ext=>base+ext);
+  if(typed(file)) choices.push(base.replace(/\.([cm]?)js$/,'.$1ts'));
+  return choices.find(key=>javascript(key) && files.has(key));
+}
+
+function nativeExport(mod,file,exported) {
+  let fn = mod.exports.get(exported);
+  const alias = fn?.type === 'Identifier' ? fn.name : undefined;
+  if (alias) fn = mod.byName.get(alias);
+  if (!functionTypes.has(fn?.type) || fn.generator || fn.params.some(p=>p.type!=='Identifier')) fail('unsupported project signature');
+  const name = exported === 'default' ? fn.id?.name ?? alias ?? posix.parse(file).name : exported;
+  return {name,exported,file,line:fn.loc.start.line,params:fn.params.map(p=>p.name),native:true};
+}
+function jsCandidates(files, skipped, native) {
   const groups = new Map(), candidates = [];
   for (const [file, text] of files) {
-    if (!file.endsWith('js') || !testName.test(file)) continue;
+    if (!javascript(file) || !testName.test(file)) continue;
     let cases;
-    try { cases = extractAssertions(text); }
+    try { cases = extractAssertions(sourceText(file,text)); }
     catch { skipped.push({file, reason:'unsupported test syntax'}); continue; }
     if (!cases.length) skipped.push({file, reason:'no direct supported literal assertions'});
     for (const {from, exported, args, expected, line} of cases) {
-      const base = posix.join(posix.dirname(file), from);
-      const path = ['', '.js', '.mjs', '.cjs', '/index.js', '/index.mjs', '/index.cjs']
-        .map(ext => base + ext).find(key => key.endsWith('js') && files.has(key));
+      const path = link(files,file,from);
       if (!path) { skipped.push({file, reason:'cannot resolve relative test import'}); continue; }
       if (!groups.has(path)) groups.set(path, new Map());
       const group = groups.get(path);
@@ -149,11 +166,12 @@ function jsCandidates(files, skipped) {
   for (const [file, group] of groups) {
     const source = files.get(file);
     let mod;
-    try { mod = exportedFunctions(source); }
+    try { mod = exportedFunctions(sourceText(file,source)); }
     catch { skipped.push({file,reason:'unsupported module syntax'}); continue; }
     for (const [exported, examples] of group) {
       try {
-        const item = standalone(source, mod, file, exported);
+        const item = native ? nativeExport(mod,file,exported) : standalone(sourceText(file,source), mod, file, exported);
+        item.language = typed(file) ? 'ts' : 'js';
         candidates.push({...item,examples});
       } catch (e) { skipped.push({file, reason:exported + ' / ' + e.message}); }
     }
@@ -161,18 +179,18 @@ function jsCandidates(files, skipped) {
   return candidates;
 }
 
-export function discover({files}, {language='auto'} = {}) {
+export function discover({files}, {language='auto',native=false} = {}) {
   const skipped = [];
-  let candidates = language === 'python' ? [] : jsCandidates(files, skipped);
+  let candidates = language === 'python' ? [] : jsCandidates(files, skipped, native).filter(t=>language==='auto'||language===t.language);
   const python = [...files].filter(([key]) => key.endsWith('.py'));
-  if (language !== 'js' && python.length) {
+  if (['auto','python'].includes(language) && python.length) {
     const result = runWorker('python3', ['-I','-S',fileURLToPath(new URL('python_scan.py',import.meta.url))], {
       input:JSON.stringify(python), encoding:'utf8', timeout:30000, killSignal:'SIGKILL',
       maxBuffer:32*1024*1024, env:{PATH:process.env.PATH,LANG:'en_US.UTF-8'},
     });
     if (result.status !== 0) fail('Python scan failed. Install Python 3.9+, narrow --subdir or select --language js.');
     const detail = JSON.parse(result.stdout);
-    candidates = candidates.concat(detail.candidates.map(item => ({...item, language:'python'})));
+    candidates = candidates.concat(detail.candidates.map(item => (native ? {...item, code:undefined, native:true, language:'python'} : {...item, language:'python'})));
     for (const skip of detail.skipped) skipped.push(skip);
   }
   const seen = new Set(), ambiguous = new Set();

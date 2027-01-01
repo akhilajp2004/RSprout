@@ -1,3 +1,9 @@
+# RSprout 0.2 validation
+
+[Whole-project benchmark runs](https://github.com/akhilajp2004/RSprout/actions/workflows/projects.yml) · [Reproduce the checks](projects.md#reproduce-the-benchmark)
+
+The local suite passed 54 tests. A separate offline TypeScript fixture passed 512 MCP checks across 64 tools. One extra case or tool was rejected. The live benchmark lists upstream assertions separately from recipe cases.
+
 # RSprout 0.1 validation
 
 [View the successful GitHub Actions run](https://github.com/akhilajp2004/RSprout/actions/runs/53135318111) · [Latest checks](https://github.com/akhilajp2004/RSprout/actions/workflows/ci.yml)
