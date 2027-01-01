@@ -1,0 +1,4 @@
+* text=auto eol=lf
+examples/javascript-algorithms/** -text
+examples/python-upstream/** -text
+vendor/** -text

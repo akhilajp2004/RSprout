@@ -1,0 +1,74 @@
+[
+  {
+    "id": "javascript-algorithms",
+    "origin": "https://github.com/trekhleb/javascript-algorithms",
+    "revision": "85293e3e2b88f4d2ce330d956b139cf628aa1e82",
+    "blobs": {
+      "LICENSE": "e7885bd74b46f9e23f1ad796fdc1d89250a99fe4",
+      "src/algorithms/search/interpolation-search/__test__/interpolationSearch.test.js": "7ddc548b630bc46cd57a40046fcd2af6be77e40e",
+      "src/algorithms/search/interpolation-search/interpolationSearch.js": "8546c5be3b738b77ee747aec649873af073ab180",
+      "src/algorithms/sets/cartesian-product/__test__/cartesianProduct.test.js": "f9154fa26b8e69dcb147ed5a6caae08268f74cea",
+      "src/algorithms/sets/cartesian-product/cartesianProduct.js": "14924fae3621a9b303ad83e1783a5d4c8c0038aa",
+      "src/algorithms/sets/longest-common-subsequence/__test__/longestCommonSubsequence.test.js": "9cddc52bc04ced81421c00cf8fdd86cb78c3a1bc",
+      "src/algorithms/sets/longest-common-subsequence/longestCommonSubsequence.js": "412482736d8e8f88a1f1d83d9dcbc92959ad1316",
+      "src/algorithms/sets/longest-increasing-subsequence/__test__/dpLongestIncreasingSubsequence.test.js": "13160b6192d02ac84253b4e3580a3a9ad390d4e9",
+      "src/algorithms/sets/longest-increasing-subsequence/dpLongestIncreasingSubsequence.js": "e5f2ec6dbf21bc6af747e8251580de0e1c3b1f2d",
+      "src/algorithms/sets/maximum-subarray/__test__/dpMaximumSubarray.test.js": "c00727cc66bceb927c693e772b01bde5e976ed06",
+      "src/algorithms/sets/maximum-subarray/dpMaximumSubarray.js": "ef1734b4861b8853843014328837d0ae0dcfce3c",
+      "src/algorithms/string/hamming-distance/__test__/hammingDistance.test.js": "5a3f79aa230c20b4ca8fcc5339b6273652ef3cbb",
+      "src/algorithms/string/hamming-distance/hammingDistance.js": "3749e78b41be1015038890cd4574d12e5faf5408",
+      "src/algorithms/string/levenshtein-distance/__test__/levenshteinDistance.test.js": "e4e46d5676cfa48214e607f938778dd11cb23a21",
+      "src/algorithms/string/levenshtein-distance/levenshteinDistance.js": "f082f42a9200be3d6dc7b089616b477969635217",
+      "src/algorithms/string/longest-common-substring/__test__/longestCommonSubstring.test.js": "8c1cb207030cf11c21cb9c424c9f5e00646bce03",
+      "src/algorithms/string/longest-common-substring/longestCommonSubstring.js": "6afeccf398f97b951c91d8a6045191ab0a067a55",
+      "src/algorithms/string/palindrome/__test__/isPalindrome.test.js": "0a49d5be5d08646f7e03e0ad59b3eb8a63393867",
+      "src/algorithms/string/palindrome/isPalindrome.js": "327fd6bbf2789eab9d90e48ed94da424f2a874de",
+      "src/algorithms/string/regular-expression-matching/__test__/regularExpressionMatching.test.js": "882750f7c64766b287db6a9debf6ff3076dc8897",
+      "src/algorithms/string/regular-expression-matching/regularExpressionMatching.js": "1935ba69179962f79862da82b0cb6c70ae83995a",
+      "src/algorithms/uncategorized/rain-terraces/__test__/dpRainTerraces.test.js": "50c3386c668defe3b711863c443520a15e47e59f",
+      "src/algorithms/uncategorized/rain-terraces/dpRainTerraces.js": "1c48cbd80021a2099d5c5190b1afb6e2ca7273b4",
+      "src/algorithms/uncategorized/square-matrix-rotation/__test__/squareMatrixRotation.test.js": "cb22a9c9489ab27de10b6d4b13af7afa63b79a22",
+      "src/algorithms/uncategorized/square-matrix-rotation/squareMatrixRotation.js": "f2a52a7a838d9cf5f311dccc6550bb38bf5ced3d"
+    },
+    "sha256": {
+      "LICENSE": "fa87ec64a7ecbf02d8c195e8fef346c09d234857abdf5b084955a1fb7f8c15ad",
+      "src/algorithms/search/interpolation-search/__test__/interpolationSearch.test.js": "1a78cccd708a0cd9dd0e6ffa831a5faf83c9cebe5f6d7b53d04718f737a19cc4",
+      "src/algorithms/search/interpolation-search/interpolationSearch.js": "8f82fb1a510f3b9d4db5278d744fdaa2a3374360c29ed7071e3aca0341c8ae0c",
+      "src/algorithms/sets/cartesian-product/__test__/cartesianProduct.test.js": "bd11eef45cd39f71651bea4a2fcd7acb6f1c59fc7283ee0d5bca5a140471d8da",
+      "src/algorithms/sets/cartesian-product/cartesianProduct.js": "22e73badeae135829ec2807a390aa2cd060807b3c672489e6229681be72911cc",
+      "src/algorithms/sets/longest-common-subsequence/__test__/longestCommonSubsequence.test.js": "eaa2442ab04f57839896cac905a83c458dfc04e9ab041916c6e713422189d4e6",
+      "src/algorithms/sets/longest-common-subsequence/longestCommonSubsequence.js": "3e6b5e15c7a9d4798ccbbb3086c29fbdcb7ea91c320ef9e77e4d4b6994a4b969",
+      "src/algorithms/sets/longest-increasing-subsequence/__test__/dpLongestIncreasingSubsequence.test.js": "7a4a7bfcf032d58aff904bd5edf91e8de997dcceaf65b16f579837b993b38524",
+      "src/algorithms/sets/longest-increasing-subsequence/dpLongestIncreasingSubsequence.js": "2c85a3adadcaa57d06519f60abc0b8cb5bdeb34e3138c4cf574e67344dc318a1",
+      "src/algorithms/sets/maximum-subarray/__test__/dpMaximumSubarray.test.js": "5d683bb0f570df2ef437446b8956e94350ba8b5aa586a676c2a6a655f991a96b",
+      "src/algorithms/sets/maximum-subarray/dpMaximumSubarray.js": "30f61a58c71ce3b96ae7891ec4112ec4205a8b2e762cacdea8f4f22ace0fc345",
+      "src/algorithms/string/hamming-distance/__test__/hammingDistance.test.js": "faf8d4bc15252da3457de3d3c157ad85c417e95f331f1244f1433bf87329e8fd",
+      "src/algorithms/string/hamming-distance/hammingDistance.js": "cbfc97ec83ea88728c9ff87b2a609095b47ba7a3d327a90356c4a55f76e052d0",
+      "src/algorithms/string/levenshtein-distance/__test__/levenshteinDistance.test.js": "416469ed5e54f7e1b2184dee3921b0e5e76a42a8922026a0fb92e5055b1564f3",
+      "src/algorithms/string/levenshtein-distance/levenshteinDistance.js": "e3a2c169fd958a1d9e533227d78be0ecf63fdcc2ce5b67090081c427ae420b31",
+      "src/algorithms/string/longest-common-substring/__test__/longestCommonSubstring.test.js": "cb11480f3cb3108f424b8cfa1accd3604c17192c9747cbffb2ea5eaf0be76bd5",
+      "src/algorithms/string/longest-common-substring/longestCommonSubstring.js": "1eed9a61f23c36c495f95e36173aeadf5a219b7cad3a94e3e2a3d6b3cd1c0c53",
+      "src/algorithms/string/palindrome/__test__/isPalindrome.test.js": "e6ca6c0341991c3808ef82238e2a95c53723e711016d51d565ba2b2a5f81c174",
+      "src/algorithms/string/palindrome/isPalindrome.js": "8fb1503ba688b2e55c634d800dcd4d1880d7ee8ea682ae744492294e97020567",
+      "src/algorithms/string/regular-expression-matching/__test__/regularExpressionMatching.test.js": "21cf07596553490919dea0c54020033e9513b97def44af5c9c5a1a3bbb356e8c",
+      "src/algorithms/string/regular-expression-matching/regularExpressionMatching.js": "0d2689f458db6f274111b3503f9db580848cb63b91467b627a06d7ef455ee0b7",
+      "src/algorithms/uncategorized/rain-terraces/__test__/dpRainTerraces.test.js": "846601fab60e4ab31e623d787f1f07143afdfc8ee48e8006b476bacb403d7d20",
+      "src/algorithms/uncategorized/rain-terraces/dpRainTerraces.js": "9877c13fad7972f01b921eee9d870f2f149ff8e77a54f23331c7523773afdf48",
+      "src/algorithms/uncategorized/square-matrix-rotation/__test__/squareMatrixRotation.test.js": "2a31ecd5e5e1502536a98d56a8e1d5c9385e9061e2e99946c301c356ded1d114",
+      "src/algorithms/uncategorized/square-matrix-rotation/squareMatrixRotation.js": "eb687915a782128138d9f5c97ac932e13fbea5f3779c4645cfafac5ef51220b7"
+    }
+  },
+  {
+    "id": "python-upstream",
+    "origin": "https://github.com/mahmoud/boltons",
+    "revision": "d31d821d56c8f7756af9c30a864077f2e5855321",
+    "blobs": {
+      "LICENSE": "6a4c9d2496f53c61c99ae7c113e6ed94b15b038c",
+      "boltons/strutils.py": "39ef4492bf4d1e686d309c4ef478f65d4dee7a87"
+    },
+    "sha256": {
+      "LICENSE": "c301912653a8d8c99eab6212aa3aea8d164ea249d8ad53c941e0558a0a5ac1e3",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3"
+    }
+  }
+]
