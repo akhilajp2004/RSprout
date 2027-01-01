@@ -1,5 +1,32 @@
 # RSprout 0.2 validation
 
+## Stress test
+
+**One server, 64 tools, 512 correct answers.** RSprout reached both configured limits in three GitHub Actions runs on 1 January 2027. The median build and verification time was **21.101 seconds**.
+
+| Run on GitHub Actions | Tools built | MCP checks passed | Build and verification |
+| --- | ---: | ---: | ---: |
+| [First run](https://github.com/akhilajp2004/RSprout/actions/runs/53137176035/job/164546738130) | 64 | 512 / 512 | 21.339 s |
+| [Repeat run](https://github.com/akhilajp2004/RSprout/actions/runs/53137410765/job/164547298709) | 64 | 512 / 512 | 21.101 s |
+| [Merged version](https://github.com/akhilajp2004/RSprout/actions/runs/53137717649/job/164548245435) | 64 | 512 / 512 | 18.604 s |
+
+The [stress test](../benchmark/limits.mjs) generates 64 small TypeScript functions with eight examples each. The timer starts after the input files are ready. RSprout builds a server, sends it 512 MCP calls and checks each answer. These timings measure the entire build and verification process. They do not predict response time for a single call or performance under concurrent traffic.
+
+**What happens beyond the limits?** Each run also tried 513 examples and then 65 tools. RSprout rejected both oversized builds with the expected errors. These checks ran outside the timer.
+
+### Reproduce the stress test
+
+The runners used Ubuntu 26.04 and Node.js 24.24.0. To repeat the offline test from the [measured revision](https://github.com/akhilajp2004/RSprout/tree/db8c4e98bc2ee55f0c4433a88d2e2b646d925604), run the following in a fresh directory with Git and Node.js 24 installed.
+
+~~~sh
+git clone https://github.com/akhilajp2004/RSprout.git
+cd RSprout
+git switch --detach db8c4e98bc2ee55f0c4433a88d2e2b646d925604
+npm run test:limits
+~~~
+
+## Nine GitHub projects
+
 **9 of 9 repositories passed** · 38,094 files across the checkouts · 31 tools · 183 verified MCP calls
 
 [View the recorded run](https://github.com/akhilajp2004/RSprout/actions/runs/53137176035) · [Inspect the exact targets](../benchmark/run.mjs)
