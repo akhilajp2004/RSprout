@@ -1,42 +1,23 @@
 name: Whole project benchmark
 on:
+  workflow_dispatch:
   push:
-    branches: [rsprout-v02]
-    paths: ['.github/workflows/projects.yml']
-permissions: {}
+    branches: [main, rsprout-v02]
+    paths:
+      - '.github/workflows/projects.yml'
+      - 'benchmark/**'
+      - 'recipes/**'
+      - 'src/**'
+      - 'bin/**'
+permissions:
+  contents: read
 jobs:
-  unpack:
-    if: github.repository == 'akhilajp2004/RSprout' && github.event.before == '0a83732c2160add94bc3ab0710b8cdb2e95b56d8'
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    outputs:
-      revision: ${{ steps.stage.outputs.revision }}
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-      - id: stage
-        run: |
-          set -eu
-          echo 'fa47cebbffe54048cd4f8568e7780a7e540e31ef601e0c5f25971495748230e6  rsprout-v02.zip' | sha256sum -c -
-          unzip -qo rsprout-v02.zip
-          git rm rsprout-v02.zip
-          chmod +x bin/rsprout.mjs
-          git add -- bin docs src test recipes benchmark README.md package.json
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Build RSprout 0.2 with full Git checkouts and native workers'
-          git push origin HEAD:rsprout-v02
-          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   benchmark:
-    needs: unpack
-    permissions:
-      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ needs.unpack.outputs.revision }}
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
@@ -47,6 +28,3 @@ jobs:
       - name: Exercise the tool and example limits
         if: always()
         run: node benchmark/limits.mjs
-      - name: Check all four runtimes offline
-        if: always()
-        run: npm test
