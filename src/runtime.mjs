@@ -1,3 +1,5 @@
+import { isolatedRun } from './isolate.mjs';
+import { searchIndex } from './catalog.mjs';
 import { fingerprint } from './tree.mjs';
 import { runWorker } from './worker-input.mjs';
 import { fileURLToPath } from 'node:url';
@@ -24,8 +26,8 @@ export function defineTool(t) {
     [name,infer(t.examples.map(ex => ex.args[i]))]));
   const human = t.name.replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_',' ').toLowerCase();
   return {
-    name:t.name, description:'Compute ' + human + ' with ' + ({js:'JavaScript',ts:'TypeScript',python:'Python',ruby:'Ruby'}[t.language]) +
-      '. Verified against ' + t.examples.length + (t.examples[0].file==='[recipe]' ? ' recipe case(s).' : ' extracted example(s).') + ' Returns value and source evidence.',
+    name:t.name, description:t.description ?? ('Compute ' + human + ' with ' + ({js:'JavaScript',ts:'TypeScript',python:'Python',ruby:'Ruby'}[t.language]) +
+      '. Verified against ' + t.examples.length + (t.examples[0].file==='[recipe]' ? ' recipe case(s).' : ' extracted example(s).') + ' Returns value and source evidence.'),
     inputSchema:{type:'object', properties, required:t.params, additionalProperties:false},
     ...(t.native ? {} : {annotations:{readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false}}),
   };
@@ -65,6 +67,7 @@ function validateOutput(value,depth=0) {
   if(value && typeof value==='object')for(const v of Object.values(value)) validateOutput(v,depth+1);
 }
 export function execute(t,batch,root) {
+  if(t.language==='catalog')return batch.map(([q])=>searchIndex(t,q));
   const python = t.language === 'python';
   if (!python && !['js','ts','ruby'].includes(t.language)) throw Error('Unsupported tool language');
   if(t.native && !root)throw Error('Missing project checkout');
@@ -73,7 +76,9 @@ export function execute(t,batch,root) {
     ['--permission','--max-old-space-size=64',path('js_worker.mjs')];
   const projectArgs=python?['-I','-B','-S',path('project-python.py')]:t.language==='ruby'?
     ['--disable-gems',path('project-ruby.rb')]:['--max-old-space-size=256',path('project-node.mjs')];
-  const res = runWorker(command,t.native?projectArgs:args,{
+  const res = t.isolated ? {status:0,stdout:isolatedRun(t,root,JSON.stringify({
+    isolated:true,file:t.file,base:t.base,exported:t.exported,batch
+  }))} : runWorker(command,t.native?projectArgs:args,{
     cwd:t.native?root:undefined,
     input:JSON.stringify({code:t.code,name:t.name,file:t.file,base:t.base,exported:t.exported,batch}), timeout:t.native?8000:3500, killSignal:'SIGKILL',
     maxBuffer:4*1024*1024, encoding:'utf8', env:{PATH:process.env.PATH, LANG:'en_US.UTF-8'},
@@ -107,17 +112,19 @@ export function serveOptions(manifest,digest) {
   if(root && fingerprint(root).digest!==manifest.project.digest) throw Error('Project files changed. Rebuild from the reviewed revision.');
   const index = new Map();
   for (const t of manifest.tools) {
-    preflight(t,root);
+    // Auto servers already verified every case in disposable workers during build.
+    // Avoid starting several containers before the MCP handshake.
+    if(!t.isolated)preflight(t,root);
     index.set(t.name,{t,def:defineTool(t)});
   }
   return {
-    tools:[...index.values()].map(item => item.def), version:'0.2.0',
+    tools:[...index.values()].map(item => item.def), version:'0.3.0',
     name:'rsprout-' + digest.slice(0,10),
     call(name,args) {
       const {t,def} = index.get(name);
       const [value] = execute(t,[positional(t,args,def)],root);
       return {value,evidence:{origin:manifest.origin, revision:manifest.revision,
-        file:t.file, line:t.line, examples:t.examples.length, verification:t.examples[0].file==='[recipe]'?'recipe':'upstream', manifestSha256:digest}};
+        file:t.file, line:t.line, examples:t.examples.length, verification:t.verification ?? (t.examples[0].file==='[recipe]'?'recipe':'upstream'), manifestSha256:digest}};
     },
   };
 }

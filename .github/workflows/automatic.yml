@@ -1,0 +1,29 @@
+name: Automatic conversion
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, rsprout-auto]
+    paths: ['.github/workflows/automatic.yml', 'benchmark/auto.mjs', 'src/**', 'bin/**']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [slugify, python-dependency, tailwind, algorithms, boltons, rails]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Discover, build, replay and call a real tool
+        run: node benchmark/auto.mjs ${{ matrix.target }}
+      - name: Exercise the exact URL-only command against the live default branch
+        if: matrix.target == 'slugify'
+        run: node benchmark/auto.mjs slugify --head

@@ -75,7 +75,7 @@ function preserve(candidate,old) {
 
 const bundleReadme = manifest => [
   '# RSprout MCP', '',
-  ...(manifest.project ? ['**Trusted project mode.** This bundle contains an entire Git checkout without its .git directory. It executes native modules with your user permissions. Review all files and licenses before running or sharing. Use Node 24+, and Python or Ruby for those tools. No dependencies are installed by RSprout.', ''] : []),
+  ...(manifest.project?.mode==='auto' ? ['**Automatic build.** Docker with the recorded local images is required. Project modules run in disposable containers with networking disabled. Generated examples record observed behavior and cannot establish correctness. Check third-party licenses before distributing.', ''] : manifest.project ? ['**Trusted project mode.** This bundle contains an entire Git checkout without its .git directory. It executes native modules with your user permissions. Review all files and licenses before running or sharing. Use Node 24+, and Python or Ruby for those tools. No dependencies are installed by RSprout.', ''] : []),
   'This portable stdio server contains ' + manifest.tools.length + ' verified tool(s). Open **report.html** for examples and sources.',
   '', 'Use Node.js 22.13+ (tested with 24). ' +
   (manifest.tools.some(t=>t.language==='python')?'Python 3.9+ must be on PATH. ':'') +
@@ -85,7 +85,7 @@ const bundleReadme = manifest => [
   '', 'For a plain stdio connection use **node server.mjs**. No port or API key is required.',
   '', '## Scope and trust', '',
   'Only run bundles you trust. The manifest contains source code and data extracted from tests. Limits on the workers reduce accidents. They cannot safely isolate hostile code. Keep the entire directory together.',
-  '', 'Startup checks the manifest digest and repeats the selected examples. The digest detects accidental edits and is not an authenticated signature. The examples cover individual inputs. They cannot guarantee other behavior or replace the upstream test suite.',
+  '', 'Startup checks the manifest digest. Use node verify.mjs to replay the selected examples. The digest detects accidental edits and is not an authenticated signature. The examples cover individual inputs. They cannot guarantee other behavior or replace the upstream test suite.',
   '', 'Source origin and revision are recorded in manifest.json. The RSprout license covers the server code. Check the source license before sharing any generated code or test data.',
   '', ...manifest.tools.map(t=>'- **' + t.name + '** (' + t.params.join(', ') + ') · ' + t.examples.length + ' examples'), '',
 ].join('\n');
@@ -121,7 +121,7 @@ export function build(target,options) {
     if (!tools.some(t=>t.name===name)) throw Error('Missing baseline tool: ' + name);
   }
   if (!tools.length) throw Error('No tools passed. ' + (skipped[0]?.reason ?? 'Run scan and check supported tests.'));
-  const manifest = {project:plan.project,format:1,origin,revision,sourceDigest,baselineDigest:previous?.digest,tools};
+  const manifest = {automation:plan.automation,project:plan.project,format:1,origin,revision,sourceDigest,baselineDigest:previous?.digest,tools};
   const raw = pretty(manifest);
   if (Buffer.byteLength(raw)>16*1024*1024) throw Error('Manifest too large. Narrow selection.');
   const digest = sha256(raw);
@@ -130,7 +130,7 @@ export function build(target,options) {
   let committed = false;
   try {
     const write = (path,data) => writeFileSync(join(staging,path),data);
-    const files = ['protocol.mjs','stdio.mjs','server.mjs','verify.mjs','runtime.mjs','worker-input.mjs','tree.mjs'];
+    const files = ['protocol.mjs','stdio.mjs','server.mjs','verify.mjs','runtime.mjs','worker-input.mjs','tree.mjs','isolate.mjs','catalog.mjs'];
     if (plan.root) {
       renameSync(plan.root,join(staging,'project'));
       files.push('project-node.mjs','project-python.py','project-ruby.rb');
@@ -145,6 +145,10 @@ export function build(target,options) {
       write('UPSTREAM-LICENSE',license);
     }
     write('manifest.json',raw);
+    if(plan.automation){
+      write('mcp.json',pretty({mcpServers:{['rsprout-'+digest.slice(0,10)]:{command:process.execPath,args:[join(dir,'server.mjs')]}}}));
+      write('tests.json',pretty(tools.map(({name,verification,examples})=>({name,verification,examples}))));
+    }
     write('manifest.sha256',digest+'\n');
     write('README.md',bundleReadme(manifest));
     const result = verify(staging,manifest);

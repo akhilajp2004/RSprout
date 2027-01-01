@@ -42,7 +42,7 @@ function collector(origin, revision, wide) {
   };
 }
 
-function local(target, subdir, wide) {
+function local(target, subdir, wide, ruby) {
   const root = resolve(target);
   const { result, reserve, add } = collector('local', 'working-tree', wide);
   let remaining = 100000;
@@ -67,7 +67,7 @@ function local(target, subdir, wide) {
         result.skipped++;
       } else if (entry.isDirectory()) {
         walk(full, key + '/', depth + 1);
-      } else if (entry.isFile() && sourceFile(key)) {
+      } else if (entry.isFile() && (sourceFile(key) || (ruby && key.endsWith('.rb')))) {
         // No symlink following, no source execution, no unbounded reads.
         const fd = openSync(full, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
         try {
@@ -177,7 +177,7 @@ function remote(origin, ref, subdir, wide) {
   }
 }
 
-export function readProject(target, { ref, subdir = '', wide = false } = {}) {
+export function readProject(target, { ref, subdir = '', wide = false, ruby = false } = {}) {
   if (typeof target !== 'string' || !target.trim() || /[\x00-\x1f\x7f]/.test(target)) {
     throw new Error('Expected a local directory or public GitHub HTTPS URL.');
   }
@@ -191,7 +191,7 @@ export function readProject(target, { ref, subdir = '', wide = false } = {}) {
       throw new Error('Only public https://github.com/owner/repo URLs are accepted.');
     }
     if (ref !== undefined) throw new Error('--ref is only available for GitHub projects.');
-    return local(target, subdir, wide);
+    return local(target, subdir, wide, ruby);
   }
   const name = url[2].replace(/\.git$/, '');
   if (!name || name === '.' || name === '..') throw new Error('Invalid GitHub repository name.');

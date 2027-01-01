@@ -4,7 +4,7 @@
 
 <h1 align="center">Give your AI assistant a tool you already trust.</h1>
 
-<p align="center">RSprout turns JavaScript, TypeScript, Python and Ruby functions into tools an assistant can call.<br>It checks the answers against upstream tests or examples you supply before handing you a working server.</p>
+<p align="center">RSprout turns JavaScript, TypeScript, Python and Ruby functions into tools an assistant can call.<br>Give it a GitHub URL. It finds functions, resolves supported dependencies and checks the generated server.</p>
 
 <p align="center">
   <a href="#try-it-in-five-minutes"><strong>Quick start</strong></a> &nbsp; · &nbsp;
@@ -21,6 +21,20 @@
   <a href="docs/validation.md#stress-test">Stress test results and code</a> &nbsp; · &nbsp;
   <a href="docs/validation.md#nine-github-projects">9 real repositories · 31 tools · 183 checks</a>
 </p>
+
+## One link to a local MCP server
+
+Run this from the RSprout folder with Node.js 24+, Git and a running Docker Linux engine.
+
+~~~sh
+node bin/rsprout.mjs https://github.com/sindresorhus/slugify
+~~~
+
+RSprout chooses functions, generates regression tests and verifies the server through MCP. Open the printed output folder for `mcp.json`, `tests.json` and a visual report. Generated examples record behavior. Upstream examples provide independent expected answers.
+
+**Check the reported mode.** `auto` runs project functions in containers. If Docker is missing or no compatible function passes, `index-only` offers read-only repository search. Add `--require-code` to require real functions.
+
+[Automatic mode and limitations](docs/automatic.md) · [Live conversion checks](https://github.com/akhilajp2004/RSprout/actions/workflows/automatic.yml)
 
 ## What does that mean?
 
@@ -131,7 +145,7 @@ node bin/rsprout.mjs build examples/first-tool --out generated/packing-v2 --base
 
 ## Can I use a whole GitHub project?
 
-**Yes.** A useful function often calls other files. The new `project` command keeps those files together and gives your assistant access to the functions you choose. For example, ask it to format 128000 tokens the way VS Code does. The expected answer is `128K`.
+**Yes.** A useful function often calls other files. The explicit `project` command keeps those files together and gives your assistant access to the functions you choose. For example, ask it to format 128000 tokens the way VS Code does. The expected answer is `128K`.
 
 | If you want to… | Try this | How it gets checked |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 {
   "name": "rsprout-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Turn tested functions from GitHub or a local project into a portable MCP stdio server.",
   "type": "module",
   "license": "MIT",

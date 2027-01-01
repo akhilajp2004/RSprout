@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { automatic } from '../src/auto.mjs';
 import { buildProject } from '../src/project.mjs';
 import { parseArgs } from 'node:util';
 import { resolve, join } from 'node:path';
@@ -12,6 +13,8 @@ import { verify } from '../src/verify.mjs';
 const help = [
   'RSprout MCP • generate tools from existing tests',
   '',
+  '  rsprout <github-url> [--ref <sha>] [--out <directory>] [--require-code]',
+  '  rsprout auto <github-url|git-directory> [--ref <sha>] [--out <directory>] [--require-code]',
   '  rsprout scan <directory|github-url> [--review]',
   '  rsprout build <directory|github-url> --out <new-directory> --trust',
   '  rsprout serve <directory|github-url> --lock <sourceDigest> --trust',
@@ -59,7 +62,14 @@ async function main() {
   if (major < 22 || (major === 22 && minor < 13)) throw Error('Use Node.js 22.13+');
   const [command,...args] = process.argv.slice(2);
   if (!command || command==='help' || command==='--help' || args.includes('--help')) return console.log(help);
-  if (command==='--version') return console.log('0.2.0');
+  if (command==='--version') return console.log('0.3.0');
+  if (command==='auto' || command.startsWith('https://')) {
+    if (major < 24) throw Error('Use Node.js 24+ for automatic builds.');
+    const {values,positionals}=parseArgs({args:command==='auto'?args:[command,...args],allowPositionals:true,
+      options:{ref:string,out:string,'require-code':bool}});
+    if (positionals.length!==1) throw Error('Provide one GitHub repository URL.');
+    return automatic(positionals[0],{ref:values.ref,out:values.out,requireCode:values['require-code']});
+  }
   if (!['scan','build','serve','verify','project'].includes(command)) throw Error('Use scan, build, serve, project or verify. See --help.');
   const common = {ref:string,subdir:string,only:string,wide:bool,language:string,'min-tests':string,lock:string};
   const options = command==='verify' ? {trust:bool} : command==='project'?{...common,out:string,recipe:string,'trust-project':bool,baseline:string,'allow-new':bool}:
