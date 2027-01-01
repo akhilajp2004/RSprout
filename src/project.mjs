@@ -11,8 +11,8 @@ const ident = x => typeof x==='string' && /^[A-Za-z_]\w{0,63}$/.test(x) &&
   !['__proto__','constructor','prototype'].includes(x);
 const valid = path => typeof path==='string' && path.split('/').every(p=>/^[\w@][\w.@+-]*$/.test(p));
 const languages = {js:'js',mjs:'js',cjs:'js',ts:'ts',mts:'ts',py:'python',rb:'ruby'};
-function checkout(target,ref,workspace) {
-  if (!/^[0-9a-f]{40}$/.test(ref)) throw Error('Supply an exact 40-character Git commit via --ref or recipe revision');
+export function checkout(target,ref,workspace,allowHead=false) {
+  if (!(allowHead && ref===undefined) && !/^[0-9a-f]{40}$/.test(ref)) throw Error('Supply an exact 40-character Git commit via --ref or recipe revision');
   const remote=/^https:\/\/github\.com\/[a-z0-9][a-z0-9-]*\/[\w-][\w.-]*$/i.test(target);
   if(!remote && (!existsSync(target) || !lstatSync(target).isDirectory())) throw Error('Expected a local Git directory or public GitHub URL');
   const url=remote ? target : pathToFileURL(realpathSync(target)).href;
@@ -28,8 +28,10 @@ function checkout(target,ref,workspace) {
     return result.stdout.trim();
   }
   git('init','-q','--template=');
-  git('fetch','-q','--no-tags','--depth=1','--no-recurse-submodules','--',url,ref);
-  if(git('rev-parse','--verify','FETCH_HEAD^{commit}')!==ref) throw Error('Revision mismatch');
+  git('fetch','-q','--no-tags','--depth=1','--no-recurse-submodules','--',url,ref ?? 'HEAD');
+  const resolved=git('rev-parse','--verify','FETCH_HEAD^{commit}');
+  if(!/^[0-9a-f]{40}$/.test(resolved) || (ref!==undefined && resolved!==ref)) throw Error('Revision mismatch');
+  ref=resolved;
   git('checkout','--detach','--quiet','--no-recurse-submodules',ref);
   rmSync(join(root,'.git'),{force:true,recursive:true});
   return {origin:remote?target:'local',revision:ref,root};

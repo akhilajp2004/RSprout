@@ -7,12 +7,12 @@ import { isDeepStrictEqual } from 'node:util';
 const legacy = '2025-11-25';
 const modern = '2026-07-28';
 
-function exchange(dir, messages) {
+function exchange(dir, messages, automated) {
   const child = runWorker(process.execPath, ['server.mjs'], {
     cwd: dir,
     input: messages.map(message => JSON.stringify(message)).join('\n') + '\n',
     encoding: 'utf8',
-    timeout: 90_000,
+    timeout: automated ? 240_000 : 90_000,
     killSignal: 'SIGKILL',
     maxBuffer: 32 * 1024 * 1024,
     windowsHide: true,
@@ -87,7 +87,7 @@ export function verify(dir, manifest) {
     }
   }
 
-  const responses = exchange(dir, messages);
+  const responses = exchange(dir, messages, manifest.project?.mode==='auto');
   function result(id, label) {
     const reply = responses.get(id);
     responses.delete(id);

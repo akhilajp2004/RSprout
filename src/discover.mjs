@@ -18,7 +18,7 @@ function member(node) {
   return node?.type === 'MemberExpression' && !node.computed
     ? member(node.object) + '.' + node.property.name : node?.name;
 }
-function exportedFunctions(source) {
+export function exportedFunctions(source) {
   const tree = parse(source, {ecmaVersion:'latest', sourceType:'module', locations:true});
   const byName = new Map(), constants = new Map(), bindings = new Set(), exports = new Map();
   const add = (name, node) => exports.set(name, exports.has(name) ? null : node);
@@ -145,7 +145,7 @@ function nativeExport(mod,file,exported) {
   const name = exported === 'default' ? fn.id?.name ?? alias ?? posix.parse(file).name : exported;
   return {name,exported,file,line:fn.loc.start.line,params:fn.params.map(p=>p.name),native:true};
 }
-function jsCandidates(files, skipped, native) {
+export function jsCandidates(files, skipped, native) {
   const groups = new Map(), candidates = [];
   for (const [file, text] of files) {
     if (!javascript(file) || !testName.test(file)) continue;

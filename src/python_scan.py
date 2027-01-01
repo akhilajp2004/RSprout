@@ -260,7 +260,21 @@ def candidate(fn, file, names):
     return dict(name=fn.name, exported=fn.name, file=file, line=fn.lineno, params=params, code=code)
 
 
-def scan(files):
+def native_candidate(fn, file, names):
+    args = fn.args
+    all_args = args.posonlyargs + args.args
+    required = all_args[:len(all_args) - len(args.defaults)]
+    if (not 1 <= len(required) <= 5 or fn.decorator_list or names[fn.name] != 1
+            or any(v is None for v in args.kw_defaults)
+            or not any(isinstance(n, ast.Return) for n in ast.walk(fn))):
+        raise ValueError("not a public value function")
+    return dict(name=fn.name, exported=fn.name, file=file, line=fn.lineno,
+                base="src" if file.startswith("src/") else None,
+                params=[a.arg for a in required],
+                hints=[getattr(a.annotation, "id", "") for a in required])
+
+
+def scan(files, auto=False):
     paths = set(files)
     functions, skipped, examples = {}, [], defaultdict(list)
     for file, source in sorted(files.items()):
@@ -284,7 +298,7 @@ def scan(files):
             key = file, fn.name
             try:
                 cases = doc_examples(fn, file)
-                functions[key] = candidate(fn, file, names)
+                functions[key] = (native_candidate if auto else candidate)(fn, file, names)
                 examples[key].extend(cases)
             except INVALID as exc:
                 reason = str(exc) if type(exc) is ValueError and len(str(exc)) < 90 else "unsupported function"
@@ -292,12 +306,12 @@ def scan(files):
     candidates = []
     for key, item in functions.items():
         cases = [case for case in examples[key] if len(case["args"]) == len(item["params"])]
-        if not 1 <= len(cases) <= MAX_EXAMPLES:
+        if not auto and not 1 <= len(cases) <= MAX_EXAMPLES:
             skipped.append(dict(file=item["file"], reason=item["name"] + ": expected 1–48 literal examples"))
             continue
-        candidates.append(dict(**item, examples=cases))
+        candidates.append(dict(**item, examples=cases[:MAX_EXAMPLES]))
     return dict(candidates=candidates, skipped=skipped)
 
 
 if __name__ == "__main__":
-    json.dump(scan(dict(json.load(sys.stdin))), sys.stdout, allow_nan=False, separators=(",", ":"))
+    json.dump(scan(dict(json.load(sys.stdin)), "--auto" in sys.argv), sys.stdout, allow_nan=False, separators=(",", ":"))

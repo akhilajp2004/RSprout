@@ -15,6 +15,8 @@ function repository(origin, revision) {
 
 function sourceLink(repo, revision, { file, line }) {
   const label = escape(file) + ' · L' + escape(line);
+  if (file === '[generated]') return 'Generated regression case ' + escape(line);
+  if (file === '[index]') return 'Read-only index';
   if (file === '[recipe]') return 'Recipe case ' + escape(line);
   if (!repo || typeof file !== 'string' || !Number.isSafeInteger(line) || line <= 0 ||
       !file.isWellFormed() || /[\\\u0000-\u001f\u007f]/.test(file)) return label;
@@ -44,10 +46,10 @@ function example(tool, item, index, link) {
 
 function toolCard(tool, i, link) {
   const count = tool.examples.length;
-  const lang = tool.language === 'js' ? 'JavaScript' : tool.language === 'python' ? 'Python' : tool.language === 'ts' ? 'TypeScript' : 'Ruby';
+  const lang = tool.language === 'catalog' ? 'Repository index' : tool.language === 'js' ? 'JavaScript' : tool.language === 'python' ? 'Python' : tool.language === 'ts' ? 'TypeScript' : 'Ruby';
   return `<article id="tool-${i}" tabindex="-1">
     <header><h3>${escape(tool.name)}</h3><span class="lang">${escape(lang)}</span></header>
-    <div class="source">${link(tool)}</div>
+    <div class="source">${link(tool)}</div>${tool.description ? "<p>"+escape(tool.description)+"</p>" : ""}
     <p class="params">${tool.params.map(p => `<code>${escape(p)}</code>`).join(' ') || 'No parameters'}</p>
     <details ${i === 0 ? 'open' : ''}>
       <summary>${count} ${count === 1 ? 'example' : 'examples'}</summary>
