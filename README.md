@@ -15,6 +15,13 @@
   <a href="CONTRIBUTING.md"><strong>Contribute</strong></a>
 </p>
 
+<p align="center">
+  <strong>64 tools · 512/512 MCP checks passed</strong><br>
+  Three synthetic stress tests took 18.604–21.339 seconds each to build and verify one server.<br>
+  <a href="docs/validation.md#stress-test">Stress test results and code</a> &nbsp; · &nbsp;
+  <a href="docs/validation.md#nine-github-projects">9 real repositories · 31 tools · 183 checks</a>
+</p>
+
 ## What does that mean?
 
 Imagine you run a small online shop. You already have a calculator that knows how many boxes are needed to pack an order. You want to use it from a chat.
