@@ -39,3 +39,22 @@ The server needs the recorded Docker images locally. Rebuild on another machine 
 ## Reproduce the automatic checks
 
 Run `node benchmark/auto.mjs` for the pinned suite or `node benchmark/auto.mjs slugify --head` to test the live default branch. The [workflow](https://github.com/akhilajp2004/RSprout/actions/workflows/automatic.yml) checks that real functions ran in containers. A search-only server cannot pass. The older [0.2 benchmark](validation.md) used manually selected functions and measures a different workload.
+
+## Automatic conversion results
+
+[GitHub Actions run on 1 January 2027](https://github.com/akhilajp2004/RSprout/actions/runs/53141843352) · [Benchmark source](../benchmark/auto.mjs)
+
+Each build received a repository URL and a commit for reproducibility. RSprout picked the functions and inputs. No recipe or function list was provided.
+
+| Repository | Candidates | Tried | Tools | Upstream checks | Generated checks | MCP calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tailwind CSS | 118 | 14 | 6 | 15 | 18 | 33 |
+| JavaScript Algorithms | 139 | 6 | 6 | 30 | 6 | 36 |
+| Boltons | 138 | 6 | 6 | 9 | 16 | 25 |
+| Rails | 80 | 20 | 4 | 0 | 12 | 12 |
+| slugify | 1 | 1 | 1 | 5 | 3 | 8 |
+| **Total** | **476** | **47** | **23** | **59** | **55** | **114** |
+
+For example, RSprout found Tailwind’s CSS separator and escape helpers, Boltons’ clamp function and Rails’ whitespace cleanup method. The Rails results measure repeatability only. Each server also passed a separate direct call after the MCP replay.
+
+Two additional checks are excluded from the totals. A live run gave RSprout only the slugify URL and verified eight calls after resolving two npm dependencies. A small local Python project pulled the idna 3.10 wheel and passed three generated checks.
