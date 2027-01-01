@@ -84,3 +84,15 @@ test('rejects unsupported URLs and unpinned refs supplied as exact revisions',()
   assert.throws(()=>automatic('http://example.com/no'),/github.com/);
   assert.throws(()=>automatic('https://github.com/example/sample',{ref:'main'}),/40-character/);
 });
+
+test('uses the shortest verified call shape for optional trailing parameters',()=>{
+  const candidate={...item,params:['text','options'],examples:[
+    {args:['hello'],expected:'HELLO'},
+    {args:['test',{}],expected:'TEST'}
+  ]};
+  const tool=qualify(candidate,'','image',upper);
+  assert.deepEqual(tool.params,['text']);
+  assert.ok(tool.examples.every(e=>e.args.length===1));
+  candidate.examples[1].expected='wrong';
+  assert.throws(()=>qualify(candidate,'','image',upper),/Upstream/);
+});
