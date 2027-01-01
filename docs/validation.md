@@ -1,5 +1,24 @@
 # RSprout 0.2 validation
 
+**9 of 9 repositories passed** · 38,094 files across the checkouts · 31 tools · 183 verified MCP calls
+
+[View the recorded run](https://github.com/akhilajp2004/RSprout/actions/runs/53137176035) · [Inspect the exact targets](../benchmark/run.mjs)
+
+| Repository | Language | Checks from | Files | Tools | Passed | Seconds |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Tailwind CSS | TypeScript | Upstream | 520 | 1 | 13 | 2.6 |
+| JavaScript Algorithms | JavaScript | Upstream | 679 | 10 | 119 | 5.6 |
+| [VS Code](../recipes/vscode.json) | TypeScript | Recipe | 21,777 | 3 | 9 | 11.1 |
+| [Excalidraw](../recipes/excalidraw.json) | TypeScript | Recipe | 1,483 | 3 | 8 | 3.6 |
+| [date-fns](../recipes/date-fns.json) | TypeScript | Recipe | 1,727 | 1 | 4 | 1.7 |
+| [Django](../recipes/django.json) | Python | Recipe | 6,885 | 3 | 7 | 3.0 |
+| [Boltons](../recipes/boltons.json) | Python | Recipe | 114 | 3 | 6 | 1.1 |
+| [Rails](../recipes/rails.json) | Ruby | Recipe | 4,761 | 3 | 7 | 2.9 |
+| [Lodash](../recipes/lodash.json) | JavaScript | Recipe | 148 | 4 | 10 | 1.7 |
+
+We chose the functions in advance. RSprout extracted 132 checks from upstream tests for 11 tools. For 20 more tools, we supplied 51 examples in recipes. Each time includes checkout, build and verification on one GitHub runner. The largest checkout was VS Code at 366.7 MiB. These results cover the selected functions only. They say nothing about whether a whole application boots or all its tests pass.
+
+
 [Whole-project benchmark runs](https://github.com/akhilajp2004/RSprout/actions/workflows/projects.yml) · [Reproduce the checks](projects.md#reproduce-the-benchmark)
 
 The local suite passed 54 tests. A separate offline TypeScript fixture passed 512 MCP checks across 64 tools. One extra case or tool was rejected. The live benchmark lists upstream assertions separately from recipe cases.
