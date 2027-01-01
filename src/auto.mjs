@@ -41,13 +41,17 @@ function index(root){
 export function qualify(candidate,root,image,run=execute) {
   const {hints,...tool}=candidate;
   tool.native=true;tool.isolated=true;tool.image=image;
-  const examples=tool.examples;
-  if(examples.some(e=>e.args.length!==tool.params.length))throw Error("Inconsistent upstream argument counts");
+  // Accept omitted trailing parameters only after checking every original call.
+  let examples=tool.examples;
   if(examples.length){
     const actual=run(tool,examples.map(e=>e.args),root);
     if(!isDeepStrictEqual(actual,examples.map(e=>e.expected)))throw Error('Upstream expectation failed');
+    const width=Math.min(...examples.map(e=>e.args.length));
+    if(!width||width>tool.params.length)throw Error('Unsupported upstream signature');
+    tool.params=tool.params.slice(0,width);
+    examples=examples.filter(e=>e.args.length===width);
   }
-  const proposed=probes(candidate);
+  const proposed=probes({...candidate,params:tool.params,examples});
   let generated=[];
   if(proposed.length){
     try{
