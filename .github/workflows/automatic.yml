@@ -1,0 +1,50 @@
+name: Automatic conversion
+on:
+  push:
+    branches: [rsprout-auto]
+    paths: ['.github/workflows/automatic.yml']
+permissions: {}
+jobs:
+  unpack:
+    if: github.repository == 'akhilajp2004/RSprout' && github.event.before == 'e6a5edf7ef244850830536e6a3c14b95281121ed'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.stage.outputs.revision }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - id: stage
+        run: |
+          set -eu
+          echo 'ddac8b98627fefb3507cc64aa87aba4c47b527ab112d48ab62184aff9b916412  rsprout-auto.zip' | sha256sum -c -
+          unzip -qo rsprout-auto.zip
+          git rm rsprout-auto.zip
+          chmod +x bin/rsprout.mjs
+          git add -- bin docs src test benchmark README.md package.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Build automatic MCP servers from repository URLs in RSprout 0.3'
+          git push origin HEAD:rsprout-auto
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  verify:
+    needs: unpack
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [slugify, python-dependency, tailwind, algorithms, boltons, rails]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ needs.unpack.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Discover, build, replay and call a real tool
+        run: node benchmark/auto.mjs ${{ matrix.target }}
