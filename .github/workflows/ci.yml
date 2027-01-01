@@ -1,0 +1,28 @@
+name: Import verified RSprout source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ci.yml']
+permissions: {}
+jobs:
+  import:
+    if: github.repository == 'akhilajp2004/RSprout' && github.event.before == '4837401370b64c54c5a7b2cb9c5ba5946457e87e'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Verify archive and publish original project files
+        run: |
+          set -eu
+          echo '1cfa6fa93fe812facd13a3c7d74af7a02d0502be48158d2f9468fb2b2f54c982  rsprout-release-source.zip' | sha256sum -c -
+          unzip -q rsprout-release-source.zip
+          git rm rsprout-release-source.zip
+          chmod +x bin/rsprout.mjs
+          git add -- .gitattributes .gitignore CONTRIBUTING.md LICENSE README.md THIRD_PARTY.md package.json bin docs examples src test vendor
+          test "$(git ls-files | wc -l)" -eq 69
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish RSprout with tested tools, examples and illustrated guides'
+          git push origin HEAD:main
