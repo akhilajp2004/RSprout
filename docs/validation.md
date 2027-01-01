@@ -1,40 +1,47 @@
 # RSprout 0.1 validation
 
-Checked on macOS with Node.js 24.22.1, Python 3.9.6 and Git. The converter ran from source without an npm install.
+[View the successful GitHub Actions run](https://github.com/akhilajp2004/RSprout/actions/runs/53135318111) · [Latest checks](https://github.com/akhilajp2004/RSprout/actions/workflows/ci.yml)
 
-| Pinned input | Tools built | Successful MCP calls from upstream examples |
+RSprout passed 48 project tests and verified 124 examples across three generated servers. The project tests cover the converter itself. The examples check the tools it builds.
+
+| Input | Tools built | Verified examples |
 | --- | ---: | ---: |
-| [JavaScript Algorithms](https://github.com/trekhleb/javascript-algorithms/tree/85293e3e2b88f4d2ce330d956b139cf628aa1e82), twelve selected implementations and test files | 10 | 119 |
-| [Boltons](https://github.com/mahmoud/boltons/blob/d31d821d56c8f7756af9c30a864077f2e5855321/boltons/strutils.py), one selected module | 1 | 1 |
+| [Packing calculator](../examples/first-tool/packing.mjs) | 1 | 4 |
+| [JavaScript Algorithms](https://github.com/trekhleb/javascript-algorithms/tree/85293e3e2b88f4d2ce330d956b139cf628aa1e82), twelve selected algorithms and their tests | 10 | 119 |
+| [Boltons](https://github.com/mahmoud/boltons/blob/d31d821d56c8f7756af9c30a864077f2e5855321/boltons/strutils.py), one Python module | 1 | 1 |
 
-The JavaScript sample omitted Cartesian product and matrix rotation because the parser could not follow the intermediate variables in their tests. Boltons contributed one supported standalone function, `under2camel`. The reports list the skipped inputs. No complete upstream test suite was run.
+## Live GitHub import
 
-## What the checks establish
+The GitHub-hosted Ubuntu runner used Node.js 24 to download a pinned revision of JavaScript Algorithms, check the source digest, build a tool for Levenshtein distance and verify it over MCP. Those 11 examples are already in the 119 above. The [read-only workflow](../.github/workflows/ci.yml) repeats the live check on pushes to main. Pull requests use the offline examples.
 
-1. The source snapshots were retrieved through the GitHub connector. All 27 upstream files, including both licenses, matched their Git blob IDs.
-2. The converter extracted source and examples, then ran them in workers. It wrote to a temporary staging folder and started the actual generated server in another process.
-3. The verifier used MCP JSON-RPC over stdio. It checked initialization, discovery, listed tool names and required parameters. For each input it compared the structured result to the recorded expectation and parsed the text result to confirm agreement.
-4. Only a passing server was moved to its destination. Each bundle contains `report.html`, `report.json`, `manifest.json`, `manifest.sha256`, the server, verification scripts and licenses.
-5. Separate calls produced `3` for the edit distance between `saturday` and `sunday` and `MyFirstTool` for `my_first_tool`.
+## What was checked
+
+1. All 27 upstream files, including both licenses, matched their [recorded Git blob IDs](../examples/snapshots.json). Local verification used Node.js 24.22.1, Python 3.9.6 and Git on macOS.
+2. The converter extracted functions and examples, ran them in workers and started each generated server in a separate process.
+3. The verifier checked MCP initialization, discovery, tool names and required parameters over standard input and output. For every example, it checked the structured value against the expected answer and confirmed that the text result matched the structured response.
+4. Only a passing server was moved to the output folder. Each bundle includes a searchable HTML report, JSON report, source manifest, digest, server and verification scripts.
+5. Separate calls returned 7 boxes for 73 mugs packed 12 to a box, 3 edits between “kitten” and “sitting”, and OrderHistory for order_history.
 
 ## Upgrade simulation
 
-A fixture initially returned the absolute difference of two numbers. Its original assertion required `distance(2, 5)` to return `3`. A second version used simple subtraction and changed the test expectation to `-3`. That version built successfully on its own. The previous bundle supplied as `--baseline` caught the regression and blocked the new output. A later upgrade test also preserved a case removed from an intervening release.
+A fixture initially returned the absolute difference of two numbers. It expected distance(2, 5) to return 3. A second version used subtraction and changed the test to expect −3. The new version passed its own test. Supplying the previous server as a baseline caught the change and blocked the upgrade. Another test preserved an example that disappeared from an intervening release.
 
-## Reproduce
+[Try the packing calculator regression](../examples/README.md#4-catch-a-mistake-before-it-reaches-an-assistant)
+
+## Reproduce locally
+
+Review the examples first. Run these commands from the repository root with Node.js, Git and Python installed. Use a fresh output folder for each build.
 
 ~~~sh
 npm test
-node bin/rsprout.mjs build examples/javascript-algorithms --trust --out generated/check-js
-node bin/rsprout.mjs build examples/python-upstream --trust --out generated/check-py
-node generated/check-js/verify.mjs
-node generated/check-py/verify.mjs
+for project in first-tool javascript-algorithms python-upstream; do
+  node bin/rsprout.mjs build "examples/$project" --trust --out "generated/check-$project"
+  node "generated/check-$project/verify.mjs"
+done
 ~~~
 
-The local test suite passed all 48 tests. It includes Git branch, tag and pinned commit resolution, assertion extraction, input validation, mixed-language operation, MCP request framing, reproducible selection, failed-example exclusion, the baseline simulation and rejection of a changed manifest.
+## Limits
 
-## Boundaries
+The scanner skipped Cartesian product and matrix rotation because it could not follow the intermediate variables in their tests. Boltons contributed one supported standalone function, under2camel. These checks cover selected examples. Neither full upstream test suite was run.
 
-This environment could not reach GitHub via Git HTTPS. The importer was exercised with a temporary Git repository and local transport substituted in the test harness. Actual Git clone, fetch, tree traversal and batch blob reads were used. The public GitHub URL path still needs an online end-to-end run. The results above came from exact local copies of the selected GitHub files.
-
-The verifier is part of RSprout. No third-party desktop assistant or full conformance suite was used. The examples establish observed behavior for those calls on the tested platform. They do not establish whole-project compatibility or isolation against malicious source.
+The verifier is part of RSprout. No third-party desktop assistant or full conformance suite was used. Passing the examples cannot guarantee other inputs or isolation against malicious code.
