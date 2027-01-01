@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { runWorker } from './worker-input.mjs';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ const legacy = '2025-11-25';
 const modern = '2026-07-28';
 
 function exchange(dir, messages) {
-  const child = spawnSync(process.execPath, ['server.mjs'], {
+  const child = runWorker(process.execPath, ['server.mjs'], {
     cwd: dir,
     input: messages.map(message => JSON.stringify(message)).join('\n') + '\n',
     encoding: 'utf8',

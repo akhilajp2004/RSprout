@@ -1,0 +1,143 @@
+{
+  "repository": "https://github.com/excalidraw/excalidraw",
+  "revision": "65d0ecd9010eb5aaba3e504ca7c5bf851e36489e",
+  "tools": [
+    {
+      "name": "rangesOverlap",
+      "file": "packages/math/src/range.ts",
+      "exported": "rangesOverlap",
+      "params": [
+        "left",
+        "right"
+      ],
+      "cases": [
+        [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              5
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            [
+              1,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          false
+        ],
+        [
+          [
+            [
+              2,
+              4
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          true
+        ]
+      ]
+    },
+    {
+      "name": "rangeIntersection",
+      "file": "packages/math/src/range.ts",
+      "exported": "rangeIntersection",
+      "params": [
+        "left",
+        "right"
+      ],
+      "cases": [
+        [
+          [
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        [
+          [
+            [
+              2,
+              5
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          null
+        ],
+        [
+          [
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            2,
+            2
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "rangeIncludesValue",
+      "file": "packages/math/src/range.ts",
+      "exported": "rangeIncludesValue",
+      "params": [
+        "value",
+        "range"
+      ],
+      "cases": [
+        [
+          [
+            0,
+            [
+              0,
+              4
+            ]
+          ],
+          true
+        ],
+        [
+          [
+            5,
+            [
+              1,
+              4
+            ]
+          ],
+          false
+        ]
+      ]
+    }
+  ]
+}

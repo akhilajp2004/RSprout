@@ -1,0 +1,78 @@
+{
+  "repository": "https://github.com/django/django",
+  "revision": "9e7cc2b628fe8fd3895986af9b7fc9525034c1b0",
+  "tools": [
+    {
+      "name": "iri_to_uri",
+      "file": "django/utils/encoding.py",
+      "exported": "iri_to_uri",
+      "params": [
+        "iri"
+      ],
+      "cases": [
+        [
+          [
+            "/home page/"
+          ],
+          "/home%20page/"
+        ],
+        [
+          [
+            "/café/"
+          ],
+          "/caf%C3%A9/"
+        ],
+        [
+          [
+            "/products?q=one two"
+          ],
+          "/products?q=one%20two"
+        ]
+      ]
+    },
+    {
+      "name": "uri_to_iri",
+      "file": "django/utils/encoding.py",
+      "exported": "uri_to_iri",
+      "params": [
+        "uri"
+      ],
+      "cases": [
+        [
+          [
+            "/caf%C3%A9/"
+          ],
+          "/café/"
+        ],
+        [
+          [
+            "/hello/"
+          ],
+          "/hello/"
+        ]
+      ]
+    },
+    {
+      "name": "filepath_to_uri",
+      "file": "django/utils/encoding.py",
+      "exported": "filepath_to_uri",
+      "params": [
+        "path"
+      ],
+      "cases": [
+        [
+          [
+            "a b.txt"
+          ],
+          "a%20b.txt"
+        ],
+        [
+          [
+            "a\\b.txt"
+          ],
+          "a/b.txt"
+        ]
+      ]
+    }
+  ]
+}

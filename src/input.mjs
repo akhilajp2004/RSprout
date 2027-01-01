@@ -17,10 +17,10 @@ const ignored = new Set([
 const validPart = part => part && !part.startsWith('.') &&
   !ignored.has(part) && !/[\\:\x00-\x1f\x7f\uFFFD]/.test(part);
 const validPath = path => path.length <= 4096 && path.split('/').every(validPart);
-const sourceFile = path => /\.(?:js|mjs|cjs|py)$/.test(path);
+const sourceFile = path => /\.(?:[cm]?[jt]s|py)$/.test(path) && !/\.d\.[cm]?ts$/.test(path);
 const tooLarge = () => new Error('Project exceeds scan limits. Select a smaller --subdir.');
 
-function collector(origin, revision) {
+function collector(origin, revision, wide) {
   const result = { origin, revision, files: new Map(), skipped: 0 };
   let count = 0;
   let total = 0;
@@ -32,7 +32,7 @@ function collector(origin, revision) {
         return false;
       }
       total += size;
-      if (++count > 4000 || total > totalLimit) throw tooLarge();
+      if (++count > (wide ? 24000 : 4000) || total > totalLimit * (wide ? 6 : 1)) throw tooLarge();
       return true;
     },
     add(path, buf) {
@@ -42,9 +42,9 @@ function collector(origin, revision) {
   };
 }
 
-function local(target, subdir) {
+function local(target, subdir, wide) {
   const root = resolve(target);
-  const { result, reserve, add } = collector('local', 'working-tree');
+  const { result, reserve, add } = collector('local', 'working-tree', wide);
   let remaining = 100000;
   const scratch = Buffer.alloc(fileLimit + 1);
 
@@ -107,7 +107,7 @@ function local(target, subdir) {
 
 // Inspect a temporary object database. Never check out files, initialize
 // submodules, interpret repository scripts or inherit user Git configuration.
-function remote(origin, ref, subdir) {
+function remote(origin, ref, subdir, wide) {
   const tmp = mkdtempSync(join(tmpdir(), 'rsprout-'));
   const repo = join(tmp, 'repo');
   function git(args, input, cwd = repo) {
@@ -115,7 +115,7 @@ function remote(origin, ref, subdir) {
       '--literal-pathspecs', '-c', 'credential.helper=', '-c', 'core.hooksPath=' + join(tmp, 'no-hooks'),
       '-c', 'http.followRedirects=false', ...args,
     ], {
-      cwd, shell: false, windowsHide: true, input, timeout: 90000, maxBuffer: totalLimit + 1024 * 1024,
+      cwd, shell: false, windowsHide: true, input, timeout: 90000, maxBuffer: totalLimit * (wide ? 6 : 1) + 4 * 1024 * 1024,
       env: {
         PATH: process.env.PATH, HOME: tmp, XDG_CONFIG_HOME: tmp, GIT_CONFIG_GLOBAL: devNull,
         GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ALLOW_PROTOCOL: 'https',
@@ -144,7 +144,7 @@ function remote(origin, ref, subdir) {
       throw new Error('Git did not resolve the requested commit.');
     }
 
-    const { result, reserve, add } = collector(origin, revision);
+    const { result, reserve, add } = collector(origin, revision, wide);
     const prefix = subdir ? subdir + '/' : '';
     const listing = git(['ls-tree', '-rlz', '--full-tree', revision, '--', ...(prefix ? [prefix] : [])]);
     if (prefix && !listing.length) throw new Error('No files found in the selected subdirectory.');
@@ -177,7 +177,7 @@ function remote(origin, ref, subdir) {
   }
 }
 
-export function readProject(target, { ref, subdir = '' } = {}) {
+export function readProject(target, { ref, subdir = '', wide = false } = {}) {
   if (typeof target !== 'string' || !target.trim() || /[\x00-\x1f\x7f]/.test(target)) {
     throw new Error('Expected a local directory or public GitHub HTTPS URL.');
   }
@@ -191,7 +191,7 @@ export function readProject(target, { ref, subdir = '' } = {}) {
       throw new Error('Only public https://github.com/owner/repo URLs are accepted.');
     }
     if (ref !== undefined) throw new Error('--ref is only available for GitHub projects.');
-    return local(target, subdir);
+    return local(target, subdir, wide);
   }
   const name = url[2].replace(/\.git$/, '');
   if (!name || name === '.' || name === '..') throw new Error('Invalid GitHub repository name.');
@@ -199,5 +199,5 @@ export function readProject(target, { ref, subdir = '' } = {}) {
       ref.includes('..') || ref.split('/').some(p => !p || p.startsWith('.') || p.endsWith('.lock') || p.endsWith('.')))) {
     throw new Error('Expected a simple branch, tag, or full 40-digit commit SHA for --ref.');
   }
-  return remote('https://github.com/' + url[1] + '/' + name, ref, subdir);
+  return remote('https://github.com/' + url[1] + '/' + name, ref, subdir, wide);
 }

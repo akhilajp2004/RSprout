@@ -1,0 +1,102 @@
+{
+  "repository": "https://github.com/microsoft/vscode",
+  "revision": "19202fa5a840df09446f3f1804fb5ecf3e6a9d9e",
+  "tools": [
+    {
+      "name": "clamp",
+      "file": "src/vs/base/common/numbers.ts",
+      "exported": "clamp",
+      "params": [
+        "value",
+        "min",
+        "max"
+      ],
+      "cases": [
+        [
+          [
+            -1,
+            0,
+            10
+          ],
+          0
+        ],
+        [
+          [
+            17,
+            3,
+            9
+          ],
+          9
+        ],
+        [
+          [
+            3.5,
+            2,
+            5
+          ],
+          3.5
+        ]
+      ]
+    },
+    {
+      "name": "rot",
+      "file": "src/vs/base/common/numbers.ts",
+      "exported": "rot",
+      "params": [
+        "index",
+        "modulo"
+      ],
+      "cases": [
+        [
+          [
+            -1,
+            5
+          ],
+          4
+        ],
+        [
+          [
+            6,
+            5
+          ],
+          1
+        ],
+        [
+          [
+            0,
+            7
+          ],
+          0
+        ]
+      ]
+    },
+    {
+      "name": "formatTokenCount",
+      "file": "src/vs/base/common/numbers.ts",
+      "exported": "formatTokenCount",
+      "params": [
+        "count"
+      ],
+      "cases": [
+        [
+          [
+            999
+          ],
+          "999"
+        ],
+        [
+          [
+            128000
+          ],
+          "128K"
+        ],
+        [
+          [
+            1510000
+          ],
+          "1.5M"
+        ]
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ function repository(origin, revision) {
 
 function sourceLink(repo, revision, { file, line }) {
   const label = escape(file) + ' · L' + escape(line);
+  if (file === '[recipe]') return 'Recipe case ' + escape(line);
   if (!repo || typeof file !== 'string' || !Number.isSafeInteger(line) || line <= 0 ||
       !file.isWellFormed() || /[\\\u0000-\u001f\u007f]/.test(file)) return label;
   const parts = file.split('/');
@@ -43,7 +44,7 @@ function example(tool, item, index, link) {
 
 function toolCard(tool, i, link) {
   const count = tool.examples.length;
-  const lang = tool.language === 'js' ? 'JavaScript' : tool.language === 'python' ? 'Python' : tool.language;
+  const lang = tool.language === 'js' ? 'JavaScript' : tool.language === 'python' ? 'Python' : tool.language === 'ts' ? 'TypeScript' : 'Ruby';
   return `<article id="tool-${i}" tabindex="-1">
     <header><h3>${escape(tool.name)}</h3><span class="lang">${escape(lang)}</span></header>
     <div class="source">${link(tool)}</div>

@@ -4,10 +4,11 @@
 
 <h1 align="center">Give your AI assistant a tool you already trust.</h1>
 
-<p align="center">RSprout turns small JavaScript and Python functions into tools an assistant can call.<br>It checks the answers against the project's own examples before handing you a working server.</p>
+<p align="center">RSprout turns JavaScript, TypeScript, Python and Ruby functions into tools an assistant can call.<br>It checks the answers against upstream tests or examples you supply before handing you a working server.</p>
 
 <p align="center">
   <a href="#try-it-in-five-minutes"><strong>Quick start</strong></a> &nbsp; · &nbsp;
+  <a href="docs/projects.md"><strong>Full projects</strong></a> &nbsp; · &nbsp;
   <a href="examples/README.md"><strong>Examples</strong></a> &nbsp; · &nbsp;
   <a href="docs/guide.md"><strong>Technical guide</strong></a> &nbsp; · &nbsp;
   <a href="docs/validation.md"><strong>Test results</strong></a> &nbsp; · &nbsp;
@@ -121,16 +122,38 @@ node bin/rsprout.mjs build examples/first-tool --out generated/packing-v2 --base
 
 [Reproduce the faulty update yourself](examples/README.md#4-catch-a-mistake-before-it-reaches-an-assistant)
 
+## Can I use a whole GitHub project?
+
+**Yes.** A useful function often calls other files. The new `project` command keeps those files together and gives your assistant access to the functions you choose. For example, ask it to format 128000 tokens the way VS Code does. The expected answer is `128K`.
+
+| If you want to… | Try this | How it gets checked |
+| --- | --- | --- |
+| Split CSS expressions like Tailwind | [Tailwind CSS](docs/projects.md#1-use-examples-already-in-the-repository) | Extracts answers from upstream tests |
+| Format numbers like VS Code | [TypeScript recipe](recipes/vscode.json) | Checks nine examples |
+| Clean up spaces like Rails | [Ruby recipe](recipes/rails.json) | Calls the original string methods |
+| Encode links like Django | [Python recipe](recipes/django.json) | Checks spaces, Unicode and paths |
+| Split a list into chunks | [JavaScript recipe](recipes/lodash.json) | Checks selected Lodash functions |
+
+> **Project mode executes native code with your permissions.** Review the pinned code and imports first. Use Git, Node 24+ and a disposable environment without credentials.
+
+~~~sh
+node bin/rsprout.mjs project https://github.com/microsoft/vscode \
+  --recipe recipes/vscode.json --out generated/vscode --trust-project
+node generated/vscode/verify.mjs
+~~~
+
+[Learn to choose your own tools](docs/projects.md) · [See the nine-repository benchmark](https://github.com/akhilajp2004/RSprout/actions/workflows/projects.yml)
+
 ## Will it work with my project?
 
-**A good fit** is a function with plain inputs and outputs, such as a calculator, a text formatter or a list sorter. It needs examples that RSprout can read directly from JavaScript tests, Python doctests or simple pytest assertions.
+**A good fit** is a function with plain inputs and outputs. Automatic discovery understands direct JavaScript and TypeScript assertions, Python doctests and simple pytest checks. A recipe names an export and gives it examples, including for Ruby.
 
-**Outside the current scope** are full web apps, TypeScript, database connections, logins, shell commands and functions that rely on complex setup. Some tests use variables or mocks the scanner cannot trace. If a project produces no tools, try a smaller folder or add a direct example with a known answer.
+**What stays outside** is the rest of the application. RSprout does not drive the VS Code interface, boot Rails, install dependencies or configure a database. A passing example tells you about that particular tool and input.
 
 <details>
 <summary><strong>What do I need to install?</strong></summary>
 
-- Node.js 22.13+ runs the converter and the generated servers.
+- Node.js 22.13+ runs standalone builds. Project mode needs Node.js 24+ and Git. Ruby tools need Ruby.
 - Python examples also need Python 3.9+ available as `python3`.
 - Git and network access are needed to read public GitHub URLs. For private code, point the scanner at a local checkout.
 - No hosted RSprout service is required. Keep generated reports private if your tests contain sensitive data.
@@ -147,7 +170,7 @@ It shows that the generated server gave the recorded answer to that particular q
 <details>
 <summary><strong>How do I test or extend RSprout?</strong></summary>
 
-With Node.js, Python and Git installed, run `npm test` in the repository root. See the [contribution guide](CONTRIBUTING.md) for a map of the code and the [technical guide](docs/guide.md) for supported syntax, checks and limits.
+With Node.js 24+, Python, Ruby and Git installed, run `npm test` in the repository root. See the [contribution guide](CONTRIBUTING.md) for a map of the code and the [technical guide](docs/guide.md) for supported syntax, checks and limits.
 
 </details>
 

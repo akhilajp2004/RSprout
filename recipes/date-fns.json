@@ -1,0 +1,40 @@
+{
+  "repository": "https://github.com/date-fns/date-fns",
+  "revision": "313b902b9a72c64501074db9bc2b9897d2db5140",
+  "tools": [
+    {
+      "name": "isLeapYear",
+      "file": "src/isLeapYear/index.ts",
+      "exported": "isLeapYear",
+      "params": [
+        "date"
+      ],
+      "cases": [
+        [
+          [
+            "2000-06-10"
+          ],
+          true
+        ],
+        [
+          [
+            "1900-06-10"
+          ],
+          false
+        ],
+        [
+          [
+            "2024-06-10"
+          ],
+          true
+        ],
+        [
+          [
+            "2025-06-10"
+          ],
+          false
+        ]
+      ]
+    }
+  ]
+}

@@ -75,6 +75,7 @@ function preserve(candidate,old) {
 
 const bundleReadme = manifest => [
   '# RSprout MCP', '',
+  ...(manifest.project ? ['**Trusted project mode.** This bundle contains an entire Git checkout without its .git directory. It executes native modules with your user permissions. Review all files and licenses before running or sharing. Use Node 24+, and Python or Ruby for those tools. No dependencies are installed by RSprout.', ''] : []),
   'This portable stdio server contains ' + manifest.tools.length + ' verified tool(s). Open **report.html** for examples and sources.',
   '', 'Use Node.js 22.13+ (tested with 24). ' +
   (manifest.tools.some(t=>t.language==='python')?'Python 3.9+ must be on PATH. ':'') +
@@ -94,7 +95,7 @@ export function build(target,options) {
   if (!options.out) throw Error('Choose a new directory with --out');
   const dir = resolve(options.out);
   if (existsSync(dir)) throw Error('Output exists. Choose a new --out directory.');
-  const plan = inspect(target,options);
+  const plan = options.projectPlan ?? inspect(target,options);
   const {origin,revision,sourceDigest,skipped} = plan;
   const previous = options.baseline ? loadBundle(options.baseline) : undefined;
   const before = new Map(previous?.data.tools.map(t=>[t.name,t]) ?? []);
@@ -109,10 +110,10 @@ export function build(target,options) {
     count += selected.examples.length + (selected.baseline?.length ?? 0);
     if (count > 512) throw Error('Limit is 512 checks. Narrow --only or --subdir.');
     try {
-      preflight(selected);
+      preflight(selected,plan.root);
       tools.push(selected);
     } catch (e) {
-      if (old || options.only) throw Error((old?'Regression in ':'Failed ') + selected.name + ' / ' + e.message);
+      if (old || options.only || plan.root) throw Error((old?'Regression in ':'Failed ') + selected.name + ' / ' + e.message);
       skipped.push({file:selected.file,reason:selected.name + ' / ' + e.message});
     }
   }
@@ -120,7 +121,7 @@ export function build(target,options) {
     if (!tools.some(t=>t.name===name)) throw Error('Missing baseline tool: ' + name);
   }
   if (!tools.length) throw Error('No tools passed. ' + (skipped[0]?.reason ?? 'Run scan and check supported tests.'));
-  const manifest = {format:1,origin,revision,sourceDigest,baselineDigest:previous?.digest,tools};
+  const manifest = {project:plan.project,format:1,origin,revision,sourceDigest,baselineDigest:previous?.digest,tools};
   const raw = pretty(manifest);
   if (Buffer.byteLength(raw)>16*1024*1024) throw Error('Manifest too large. Narrow selection.');
   const digest = sha256(raw);
@@ -129,9 +130,13 @@ export function build(target,options) {
   let committed = false;
   try {
     const write = (path,data) => writeFileSync(join(staging,path),data);
-    const files = ['protocol.mjs','stdio.mjs','server.mjs','verify.mjs','runtime.mjs','worker-input.mjs'];
-    if (tools.some(t=>t.language==='js')) files.push('js_worker.mjs');
-    if (tools.some(t=>t.language==='python')) files.push('python_runner.py','python_scan.py');
+    const files = ['protocol.mjs','stdio.mjs','server.mjs','verify.mjs','runtime.mjs','worker-input.mjs','tree.mjs'];
+    if (plan.root) {
+      renameSync(plan.root,join(staging,'project'));
+      files.push('project-node.mjs','project-python.py','project-ruby.rb');
+    }
+    if (tools.some(t=>!t.native && ['js','ts'].includes(t.language))) files.push('js_worker.mjs');
+    if (tools.some(t=>!t.native && t.language==='python')) files.push('python_runner.py','python_scan.py');
     for (const file of files) copyFileSync(new URL(file,import.meta.url),join(staging,file));
     copyFileSync(new URL('../LICENSE',import.meta.url),join(staging,'LICENSE'));
     if (plan.snapshot) {
